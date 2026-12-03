@@ -29,13 +29,14 @@ export const auth = betterAuth({
     : {},
 
   user: {
-    additionalFields: {
-      role: { type: "string", defaultValue: "customer", input: true },
-      isBlocked: { type: "boolean", defaultValue: false, input: false },
-      plan: { type: "string", defaultValue: "free", input: false },
-      subscriptionExpiresAt: { type: "date", required: false, input: false },
-    },
+  modelName: "users",
+  additionalFields: {
+    role: { type: "string", defaultValue: "customer", input: true },
+    isBlocked: { type: "boolean", defaultValue: false, input: false },
+    plan: { type: "string", defaultValue: "free", input: false },
+    subscriptionExpiresAt: { type: "date", required: false, input: false },
   },
+},
 
   databaseHooks: {
     user: {
