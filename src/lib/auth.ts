@@ -1,0 +1,54 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { jwt } from "better-auth/plugins";
+import { nextCookies } from "better-auth/next-js";
+import { MongoClient } from "mongodb";
+
+const client = new MongoClient(process.env.MONGODB_URI as string);
+const db = client.db(process.env.DB_NAME ?? "wedplan");
+
+const googleEnabled = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+);
+
+export const auth = betterAuth({
+  database: mongodbAdapter(db),
+  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL: process.env.BETTER_AUTH_URL,
+  trustedOrigins: [process.env.BETTER_AUTH_URL as string],
+
+  emailAndPassword: { enabled: true, minPasswordLength: 6 },
+
+  socialProviders: googleEnabled
+    ? {
+        google: {
+          clientId: process.env.GOOGLE_CLIENT_ID as string,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+        },
+      }
+    : {},
+
+  user: {
+    additionalFields: {
+      role: { type: "string", defaultValue: "customer", input: true },
+      isBlocked: { type: "boolean", defaultValue: false, input: false },
+      plan: { type: "string", defaultValue: "free", input: false },
+      subscriptionExpiresAt: { type: "date", required: false, input: false },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // Public sign-up can only create customer or vendor, never admin
+          const role = (user as { role?: string }).role;
+          const safeRole = role === "vendor" ? "vendor" : "customer";
+          return { data: { ...user, role: safeRole } };
+        },
+      },
+    },
+  },
+
+  plugins: [jwt(), nextCookies()],
+});
