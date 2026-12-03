@@ -1,0 +1,27 @@
+export const SERVICE_CATEGORIES = [
+  "Photography & Videography",
+  "Wedding Venues",
+  "Decoration & Florist",
+  "Catering Services",
+  "Makeup & Styling",
+  "Wedding Fashion",
+] as const;
+
+export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
+
+export interface Service {
+  _id: string;
+  serviceName: string;
+  category: ServiceCategory;
+  description: string;
+  price: number;
+  location: string;
+  images: string[];
+  vendor?: {
+    _id: string;
+    name?: string;
+    businessName?: string;
+    image?: string | null;
+    subscriptionPlan?: "free" | "premium";
+  };
+}
