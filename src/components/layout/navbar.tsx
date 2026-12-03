@@ -39,28 +39,38 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           {isPending ? null : user ? (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                render={<Link href={dashboardByRole[user.role] ?? "/"} />}
-              >
-                Dashboard
-              </Button>
-              <Button size="sm" onClick={handleSignOut}>
-                Sign out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="outline" size="sm" render={<Link href="/sign-in" />}>
-                Sign in
-              </Button>
-              <Button size="sm" render={<Link href="/sign-up" />}>
-                Sign up
-              </Button>
-            </>
-          )}
+  <>
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={<Link href={dashboardByRole[user.role] ?? "/"} />}
+    >
+      Dashboard
+    </Button>
+    <Button size="sm" onClick={handleSignOut}>
+      Sign out
+    </Button>
+  </>
+) : (
+  <>
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={<Link href="/sign-in" />}
+    >
+      Sign in
+    </Button>
+    <Button
+      size="sm"
+      nativeButton={false}
+      render={<Link href="/sign-up" />}
+    >
+      Sign up
+    </Button>
+  </>
+)}
         </div>
       </nav>
     </header>
