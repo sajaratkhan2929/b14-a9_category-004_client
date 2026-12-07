@@ -40,3 +40,28 @@ export interface VendorService {
   isActive: boolean;
   createdAt: string;
 }
+export interface AdminService extends VendorService {
+  vendor?: {
+    _id?: string;
+    name?: string;
+    email?: string;
+    businessName?: string;
+  };
+}
+export interface ServiceDetail {
+  _id: string;
+  serviceName: string;
+  category: ServiceCategory;
+  description: string;
+  price: number;
+  location: string;
+  images: string[];
+  createdAt: string;
+  vendor?: {
+    _id?: string;
+    name?: string;
+    businessName?: string;
+    image?: string;
+    subscriptionPlan?: string;
+  };
+}
