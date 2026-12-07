@@ -25,3 +25,18 @@ export interface Service {
     subscriptionPlan?: "free" | "premium";
   };
 }
+
+export type ServiceStatus = "pending" | "approved" | "rejected";
+
+export interface VendorService {
+  _id: string;
+  serviceName: string;
+  category: ServiceCategory;
+  description: string;
+  price: number;
+  location: string;
+  images: string[];
+  status: ServiceStatus;
+  isActive: boolean;
+  createdAt: string;
+}

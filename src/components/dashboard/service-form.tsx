@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
-import { SERVICE_CATEGORIES } from "@/lib/types";
+import { SERVICE_CATEGORIES, type VendorService } from "@/lib/types";
 
 const MAX_IMAGES = 5;
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -16,9 +16,10 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-export function ServiceForm() {
+export function ServiceForm({ service }: { service?: VendorService }) {
   const router = useRouter();
-  const [images, setImages] = useState<string[]>([]);
+  const isEdit = Boolean(service);
+  const [images, setImages] = useState<string[]>(service?.images ?? []);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -73,11 +74,15 @@ export function ServiceForm() {
 
     setSubmitting(true);
     try {
-      await apiFetch("/api/vendor/services", { method: "POST", body: JSON.stringify(payload) });
-      toast.success("Service submitted for review");
+      await apiFetch(isEdit ? `/api/vendor/services/${service!._id}` : "/api/vendor/services", {
+        method: isEdit ? "PUT" : "POST",
+        body: JSON.stringify(payload),
+      });
+      toast.success(isEdit ? "Service updated and sent for re-review" : "Service submitted for review");
       router.push("/dashboard/vendor/services");
+      router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not create the service");
+      toast.error(error instanceof Error ? error.message : "Could not save the service");
       setSubmitting(false);
     }
   }
@@ -86,12 +91,18 @@ export function ServiceForm() {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="serviceName">Service name</Label>
-        <Input id="serviceName" name="serviceName" required />
+        <Input id="serviceName" name="serviceName" defaultValue={service?.serviceName} required />
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="category">Category</Label>
-        <select id="category" name="category" defaultValue="" required className={fieldClass}>
+        <select
+          id="category"
+          name="category"
+          defaultValue={service?.category ?? ""}
+          required
+          className={fieldClass}
+        >
           <option value="" disabled>
             Select a category
           </option>
@@ -105,17 +116,24 @@ export function ServiceForm() {
 
       <div className="space-y-2">
         <Label htmlFor="description">Description</Label>
-        <textarea id="description" name="description" rows={5} required className={fieldClass} />
+        <textarea
+          id="description"
+          name="description"
+          rows={5}
+          defaultValue={service?.description}
+          required
+          className={fieldClass}
+        />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="price">Price (USD)</Label>
-          <Input id="price" name="price" type="number" min={1} step="1" required />
+          <Input id="price" name="price" type="number" min={1} step="1" defaultValue={service?.price} required />
         </div>
         <div className="space-y-2">
           <Label htmlFor="location">Location</Label>
-          <Input id="location" name="location" required />
+          <Input id="location" name="location" defaultValue={service?.location} required />
         </div>
       </div>
 
@@ -153,8 +171,15 @@ export function ServiceForm() {
         </div>
       </div>
 
+      {isEdit && (
+        <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+          Saving changes sends this service back to the admin for review, and it stays hidden from
+          customers until it is approved again.
+        </p>
+      )}
+
       <Button type="submit" disabled={submitting || uploading}>
-        {submitting ? "Submitting..." : "Submit for review"}
+        {submitting ? "Saving..." : isEdit ? "Save changes" : "Submit for review"}
       </Button>
     </form>
   );
