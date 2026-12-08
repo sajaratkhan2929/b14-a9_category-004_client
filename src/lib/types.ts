@@ -90,3 +90,24 @@ export interface CustomerBooking {
     image?: string;
   };
 }
+export interface VendorBooking {
+  _id: string;
+  eventDate: string;
+  eventLocation: string;
+  message?: string;
+  status: BookingStatus;
+  createdAt: string;
+  customer?: {
+    _id?: string;
+    name?: string;
+    email?: string;
+    image?: string;
+  };
+  service?: {
+    _id?: string;
+    serviceName?: string;
+    category?: string;
+    price?: number;
+    image?: string;
+  };
+}
