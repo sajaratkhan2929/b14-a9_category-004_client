@@ -33,6 +33,9 @@ export const auth = betterAuth({
     additionalFields: {
       role: { type: "string", defaultValue: "customer", input: true },
       businessName: { type: "string", required: false, input: true },
+            phone: { type: "string", required: false, input: true },
+      city: { type: "string", required: false, input: true },
+      bio: { type: "string", required: false, input: true },
       isBlocked: { type: "boolean", defaultValue: false, input: false },
       subscriptionPlan: { type: "string", defaultValue: "free", input: false },
       subscriptionExpiresAt: { type: "date", required: false, input: false },

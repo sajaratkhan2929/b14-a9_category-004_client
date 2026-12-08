@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { MapPin, Pencil, PlusCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -22,6 +23,40 @@ const statusHint: Record<ServiceStatus, string> = {
   rejected: "Rejected by an admin. Not visible to customers.",
 };
 
+function Switch({
+  checked,
+  disabled,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onChange}
+      className={cn(
+        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50",
+        checked ? "bg-primary" : "bg-muted-foreground/30",
+      )}
+    >
+      <span
+        className={cn(
+          "inline-block size-5 rounded-full bg-white shadow transition-transform",
+          checked ? "translate-x-5" : "translate-x-0.5",
+        )}
+      />
+    </button>
+  );
+}
+
 export function MyServices() {
   const [services, setServices] = useState<VendorService[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -32,7 +67,7 @@ export function MyServices() {
     setFailed(false);
     setServices(null);
     try {
-      const body = (await apiFetch("/api/vendor/services")) as { data: VendorService[] };
+      const body = await apiFetch<{ data: VendorService[] }>("/api/vendor/services");
       setServices(body.data);
     } catch {
       setFailed(true);
@@ -77,19 +112,22 @@ export function MyServices() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">My services</h1>
-          <p className="mt-1 text-muted-foreground">Manage the services you offer to couples.</p>
+          <h1 className="text-3xl font-semibold">My wedding services</h1>
+          <p className="mt-1 text-muted-foreground">
+            Edit service packages, track admin approval status, and toggle availability.
+          </p>
         </div>
         <Link href="/dashboard/vendor/services/new" className={cn(buttonVariants())}>
-          Add service
+          <PlusCircle className="size-4" />
+          Add new service
         </Link>
       </div>
 
       <div className="mt-6 space-y-4">
         {failed ? (
-          <div className="rounded-xl border p-10 text-center">
+          <div className="rounded-2xl border bg-card p-10 text-center">
             <p className="font-medium">Could not load your services</p>
             <Button className="mt-4" onClick={() => void load()}>
               Retry
@@ -97,71 +135,80 @@ export function MyServices() {
           </div>
         ) : services === null ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-32 animate-pulse rounded-xl bg-muted" />
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-muted" />
           ))
         ) : services.length === 0 ? (
-          <div className="rounded-xl border p-10 text-center">
+          <div className="rounded-2xl border border-dashed bg-card p-10 text-center">
             <p className="font-medium">You have not added any services yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your first service goes live after an admin approves it.
+            </p>
             <Link href="/dashboard/vendor/services/new" className={cn(buttonVariants(), "mt-4")}>
               Add your first service
             </Link>
           </div>
         ) : (
-          services.map((service) => (
-            <article key={service._id} className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row">
-              <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-44">
-                {service.images[0] && (
-                  <Image
-                    src={service.images[0]}
-                    alt={service.serviceName}
-                    fill
-                    sizes="176px"
-                    className="object-cover"
-                  />
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="truncate text-lg font-semibold">{service.serviceName}</h2>
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-medium capitalize",
-                      statusStyle[service.status],
-                    )}
-                  >
-                    {service.status}
-                  </span>
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-medium",
-                      service.isActive ? "bg-sky-100 text-sky-800" : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {service.isActive ? "Available" : "Unavailable"}
-                  </span>
+          services.map((service) => {
+            const busy = busyId === service._id;
+            return (
+              <article
+                key={service._id}
+                className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center"
+              >
+                <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-40">
+                  {service.images[0] && (
+                    <Image
+                      src={service.images[0]}
+                      alt={service.serviceName}
+                      fill
+                      sizes="160px"
+                      className="object-cover"
+                    />
+                  )}
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {service.category} · {service.location} · {formatPrice(service.price)}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">{statusHint[service.status]}</p>
-                <p className="mt-2 line-clamp-2 text-sm">{service.description}</p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="truncate text-lg font-semibold">{service.serviceName}</h2>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-xs font-medium capitalize",
+                        statusStyle[service.status],
+                      )}
+                    >
+                      {service.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {service.category} · {formatPrice(service.price)}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin className="size-3.5 text-rose-700" />
+                    {service.location}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">{statusHint[service.status]}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <div className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm">
+                    <span className={service.isActive ? "text-foreground" : "text-muted-foreground"}>
+                      {service.isActive ? "Active" : "Inactive"}
+                    </span>
+                    <Switch
+                      checked={service.isActive}
+                      disabled={busy}
+                      onChange={() => void toggle(service)}
+                      label={`Toggle availability for ${service.serviceName}`}
+                    />
+                  </div>
+
                   <Link
                     href={`/dashboard/vendor/services/${service._id}/edit`}
                     className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
                   >
+                    <Pencil className="size-3.5" />
                     Edit
                   </Link>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={busyId === service._id}
-                    onClick={() => void toggle(service)}
-                  >
-                    {service.isActive ? "Deactivate" : "Activate"}
-                  </Button>
 
                   {confirmId === service._id ? (
                     <>
@@ -169,24 +216,25 @@ export function MyServices() {
                       <Button
                         variant="destructive"
                         size="sm"
-                        disabled={busyId === service._id}
+                        disabled={busy}
                         onClick={() => void remove(service)}
                       >
-                        {busyId === service._id ? "Deleting..." : "Yes, delete"}
+                        {busy ? "Deleting..." : "Yes, delete"}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => setConfirmId(null)}>
                         Cancel
                       </Button>
                     </>
                   ) : (
-                    <Button variant="ghost" size="sm" onClick={() => setConfirmId(service._id)}>
+                    <Button variant="destructive" size="sm" onClick={() => setConfirmId(service._id)}>
+                      <Trash2 className="size-3.5" />
                       Delete
                     </Button>
                   )}
                 </div>
-              </div>
-            </article>
-          ))
+              </article>
+            );
+          })
         )}
       </div>
     </div>
