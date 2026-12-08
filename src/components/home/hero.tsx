@@ -63,19 +63,17 @@ export function Hero() {
 
         <FadeIn delay={0.15} className="relative hidden md:block">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm rounded-[2rem] border border-amber-300/30 bg-gradient-to-b from-rose-800/60 to-rose-950 p-4 shadow-2xl">
-            <div className="flex h-full items-center justify-center rounded-[1.5rem] border border-rose-100/10 bg-rose-950/60">
-              <svg
+            <div className="relative h-full overflow-hidden rounded-[1.5rem] border border-rose-100/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/image.jpg"
+                alt="Garden wedding ceremony with white chairs and a flower arch"
+                className="h-full w-full object-cover"
+              />
+              <div
                 aria-hidden
-                viewBox="0 0 400 400"
-                className="h-4/5 text-amber-300/70"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="5"
-              >
-                <circle cx="150" cy="210" r="105" />
-                <circle cx="250" cy="210" r="105" />
-                <circle cx="200" cy="85" r="13" fill="currentColor" />
-              </svg>
+                className="absolute inset-0 bg-gradient-to-t from-rose-950/50 via-transparent to-transparent"
+              />
             </div>
             <div className="absolute -bottom-5 -left-6 flex items-center gap-3 rounded-xl bg-rose-50 px-4 py-3 text-rose-950 shadow-lg">
               <span className="rounded-full bg-rose-800 p-2 text-rose-50">

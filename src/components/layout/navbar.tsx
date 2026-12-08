@@ -61,18 +61,10 @@ export function Navbar() {
   const initial = (user?.name || user?.email || "?").charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 overflow-hidden border-b border-rose-100/10 text-rose-50">
-      {/* Background photo with a dark rose overlay so the text stays readable */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/image.jpg')" }}
-      />
-      <div aria-hidden className="absolute inset-0 bg-rose-950/90 backdrop-blur-sm" />
-
-      <nav className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" aria-label="WedPlan home">
-          <Logo showTagline={false} className="[&_span]:text-rose-50 [&_svg_rect]:fill-rose-50 [&_svg_path]:fill-rose-900" />
+          <Logo showTagline={false} />
         </Link>
 
         <div className="hidden items-center gap-1 text-sm md:flex">
@@ -83,8 +75,8 @@ export function Navbar() {
               className={cn(
                 "rounded-full px-4 py-1.5 transition-colors",
                 isActive(link.href)
-                  ? "bg-amber-300 font-medium text-rose-950"
-                  : "text-rose-100/80 hover:bg-rose-50/10 hover:text-rose-50",
+                  ? "bg-primary font-medium text-primary-foreground"
+                  : "text-muted-foreground hover:bg-rose-50 hover:text-rose-900",
               )}
             >
               {link.label}
@@ -100,13 +92,13 @@ export function Navbar() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="flex items-center gap-2 rounded-full border border-rose-100/20 py-1 pl-1 pr-2.5 hover:bg-rose-50/10"
+                className="flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 hover:bg-rose-50"
               >
                 {user.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.image} alt="" className="size-8 rounded-full object-cover" />
                 ) : (
-                  <span className="flex size-8 items-center justify-center rounded-full bg-amber-300 text-sm font-semibold text-rose-950">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                     {initial}
                   </span>
                 )}
@@ -153,16 +145,10 @@ export function Navbar() {
                 size="sm"
                 nativeButton={false}
                 render={<Link href="/sign-in" />}
-                className="border-rose-100/30 bg-transparent text-rose-50 hover:bg-rose-50/10 hover:text-rose-50"
               >
                 Sign in
               </Button>
-              <Button
-                size="sm"
-                nativeButton={false}
-                render={<Link href="/sign-up" />}
-                className="bg-amber-300 text-rose-950 hover:bg-amber-200"
-              >
+              <Button size="sm" nativeButton={false} render={<Link href="/sign-up" />}>
                 Sign up
               </Button>
             </>
@@ -173,7 +159,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="rounded-md p-2 hover:bg-rose-50/10 md:hidden"
+            className="rounded-md p-2 hover:bg-rose-50 md:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -181,7 +167,7 @@ export function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="relative border-t border-rose-100/10 md:hidden">
+        <div className="border-t md:hidden">
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 text-sm">
             {links.map((link) => (
               <Link
@@ -190,8 +176,8 @@ export function Navbar() {
                 className={cn(
                   "rounded-lg px-3 py-2",
                   isActive(link.href)
-                    ? "bg-amber-300 font-medium text-rose-950"
-                    : "text-rose-100/80 hover:bg-rose-50/10",
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "text-muted-foreground hover:bg-rose-50",
                 )}
               >
                 {link.label}
