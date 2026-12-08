@@ -1,13 +1,62 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
+import { SERVICE_CATEGORIES } from "@/lib/types";
+
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/services", label: "Browse Services" },
+  { href: "/about", label: "About" },
+  { href: "/sign-in", label: "Sign in" },
+  { href: "/sign-up", label: "Create account" },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground md:flex-row">
-        <p>© {new Date().getFullYear()} WedPlan. All rights reserved.</p>
-        <div className="flex gap-4">
-          <Link href="/services" className="hover:underline">Services</Link>
-          <Link href="/about" className="hover:underline">About</Link>
+    <footer className="mt-16 border-t bg-rose-50/40">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="lg:col-span-2">
+          <Logo />
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Curating extraordinary wedding venues, photographers, florists, caterers and stylists
+            so couples can plan unforgettable celebrations with confidence.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-foreground">
+            Navigation
+          </h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:text-rose-800">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-sans text-xs font-semibold uppercase tracking-widest text-foreground">
+            Categories
+          </h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            {SERVICE_CATEGORIES.map((name) => (
+              <li key={name}>
+                <Link href={`/services?category=${encodeURIComponent(name)}`} className="hover:text-rose-800">
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} WedPlan. All rights reserved.</p>
+          <p>Crafted for couples and verified wedding artisans.</p>
         </div>
       </div>
     </footer>
