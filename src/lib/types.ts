@@ -65,3 +65,28 @@ export interface ServiceDetail {
     subscriptionPlan?: string;
   };
 }
+
+export type BookingStatus = "pending" | "accepted" | "rejected" | "cancelled";
+
+export interface CustomerBooking {
+  _id: string;
+  eventDate: string;
+  eventLocation: string;
+  message?: string;
+  status: BookingStatus;
+  createdAt: string;
+  service?: {
+    _id?: string;
+    serviceName?: string;
+    category?: string;
+    price?: number;
+    location?: string;
+    image?: string;
+  };
+  vendor?: {
+    _id?: string;
+    name?: string;
+    businessName?: string;
+    image?: string;
+  };
+}
