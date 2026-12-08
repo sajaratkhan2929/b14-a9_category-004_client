@@ -111,3 +111,39 @@ export interface VendorBooking {
     image?: string;
   };
 }
+export interface AdminUser {
+  _id: string;
+  name?: string;
+  email: string;
+  image?: string;
+  role: "admin" | "vendor" | "customer";
+  isBlocked?: boolean;
+  businessName?: string;
+  subscriptionPlan?: string;
+  subscriptionExpiresAt?: string | null;
+  createdAt?: string;
+}
+
+export interface AdminTransaction {
+  _id: string;
+  plan: string;
+  amount: number;
+  currency: string;
+  status: "pending" | "paid" | "failed" | "expired";
+  createdAt: string;
+  vendor?: {
+    _id?: string;
+    name?: string;
+    email?: string;
+    businessName?: string;
+  };
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalVendors: number;
+  totalCustomers: number;
+  totalServices: number;
+  pendingServices: number;
+  totalTransactions: number;
+}
