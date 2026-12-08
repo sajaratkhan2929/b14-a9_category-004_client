@@ -11,7 +11,7 @@ import { apiFetch } from "@/lib/api";
 import { SERVICE_CATEGORIES, type VendorService } from "@/lib/types";
 
 const MAX_IMAGES = 5;
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
 
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
