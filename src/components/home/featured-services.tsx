@@ -32,13 +32,21 @@ export function FeaturedServices() {
   return (
     <section className="bg-rose-50/60">
       <div className="mx-auto max-w-6xl px-4 py-16">
-        <FadeIn className="flex items-end justify-between">
+                <FadeIn className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-semibold">Featured wedding services</h2>
-            <p className="mt-2 text-muted-foreground">Hand-picked services from approved vendors.</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-rose-800">
+              Curated showcase
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold">Featured wedding services</h2>
+            <p className="mt-2 max-w-xl text-muted-foreground">
+              Explore approved, active wedding experiences hand-picked from our creative partners.
+            </p>
           </div>
-          <Link href="/services" className="hidden text-sm font-medium underline md:block">
-            View all
+          <Link
+            href="/services"
+            className="hidden shrink-0 rounded-md border bg-card px-4 py-2 text-sm font-medium hover:bg-rose-50 md:block"
+          >
+            View all services &rarr;
           </Link>
         </FadeIn>
 
