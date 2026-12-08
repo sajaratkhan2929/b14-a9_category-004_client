@@ -28,17 +28,18 @@ export const auth = betterAuth({
       }
     : {},
 
-  user: {
-  modelName: "users",
-  additionalFields: {
-    role: { type: "string", defaultValue: "customer", input: true },
-    isBlocked: { type: "boolean", defaultValue: false, input: false },
-    subscriptionPlan: { type: "string", defaultValue: "free", input: false },
-    subscriptionExpiresAt: { type: "date", required: false, input: false },
+    user: {
+    modelName: "users",
+    additionalFields: {
+      role: { type: "string", defaultValue: "customer", input: true },
+      businessName: { type: "string", required: false, input: true },
+      isBlocked: { type: "boolean", defaultValue: false, input: false },
+      subscriptionPlan: { type: "string", defaultValue: "free", input: false },
+      subscriptionExpiresAt: { type: "date", required: false, input: false },
+    },
   },
-},
 
-  databaseHooks: {
+    databaseHooks: {
     user: {
       create: {
         before: async (user) => {
@@ -46,6 +47,13 @@ export const auth = betterAuth({
           const role = (user as { role?: string }).role;
           const safeRole = role === "vendor" ? "vendor" : "customer";
           return { data: { ...user, role: safeRole } };
+        },
+      },
+      update: {
+        before: async (data) => {
+          // Profile edits must never change the role
+          const { role: _ignored, ...rest } = data as { role?: string };
+          return { data: rest };
         },
       },
     },
