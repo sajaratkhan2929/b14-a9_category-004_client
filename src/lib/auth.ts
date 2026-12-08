@@ -4,7 +4,18 @@ import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URI as string);
+// Reuse one client per server instance, and fail fast instead of hanging for 30 seconds.
+const globalForMongo = globalThis as unknown as { wedplanMongo?: MongoClient };
+
+const client =
+  globalForMongo.wedplanMongo ??
+  new MongoClient(process.env.MONGODB_URI as string, {
+    serverSelectionTimeoutMS: 10000,
+    maxPoolSize: 5,
+    maxIdleTimeMS: 60000,
+  });
+globalForMongo.wedplanMongo = client;
+
 const db = client.db(process.env.DB_NAME ?? "wedplan");
 
 const googleEnabled = Boolean(
