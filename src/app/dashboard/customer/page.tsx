@@ -1,4 +1,7 @@
+import { buttonVariants } from "@/components/ui/button";
 import { requireRole } from "@/lib/session";
+import { cn } from "@/lib/utils";
+import { Link } from "lucide-react";
 
 export default async function CustomerDashboard() {
   const user = await requireRole(["customer"]);
@@ -9,3 +12,6 @@ export default async function CustomerDashboard() {
     </div>
   );
 }
+<Link href="/dashboard/customer/bookings" className={cn(buttonVariants())}>
+  My bookings
+</Link>
