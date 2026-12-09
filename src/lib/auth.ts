@@ -3,17 +3,25 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
+import { attachDatabasePool } from "@vercel/functions";
 
 // Reuse one client per server instance, and fail fast instead of hanging for 30 seconds.
 const globalForMongo = globalThis as unknown as { wedplanMongo?: MongoClient };
 
-const client =
-  globalForMongo.wedplanMongo ??
-  new MongoClient(process.env.MONGODB_URI as string, {
+function createClient(): MongoClient {
+  const created = new MongoClient(process.env.MONGODB_URI as string, {
     serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
     maxPoolSize: 5,
-    maxIdleTimeMS: 60000,
+    minPoolSize: 0,
+    maxIdleTimeMS: 5000,
   });
+  // Lets Vercel close idle connections cleanly before it freezes the function.
+  attachDatabasePool(created);
+  return created;
+}
+
+const client = globalForMongo.wedplanMongo ?? createClient();
 globalForMongo.wedplanMongo = client;
 
 const db = client.db(process.env.DB_NAME ?? "wedplan");
