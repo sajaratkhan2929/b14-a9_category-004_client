@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -24,7 +25,9 @@ interface ProfileUser {
   bio?: string | null;
 }
 
-function ProfileFields({ user, role }: { user: ProfileUser; role: "vendor" | "customer" }) {
+type ProfileRole = "vendor" | "customer" | "admin";
+
+function ProfileFields({ user, role }: { user: ProfileUser; role: ProfileRole }) {
   const router = useRouter();
   const [name, setName] = useState(user.name ?? "");
   const [businessName, setBusinessName] = useState(user.businessName ?? "");
@@ -39,7 +42,10 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: "vendor" | "cu
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > MAX_BYTES) return toast.error("Image must be smaller than 4 MB");
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return toast.error("Only JPG, PNG, WEBP or GIF images are allowed");
+    }
+    if (file.size > MAX_BYTES) return toast.error("Image must be 2 MB or smaller");
 
     setUploading(true);
     try {
@@ -115,13 +121,13 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: "vendor" | "cu
             {uploading ? "Uploading..." : "Upload new photo"}
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept={ALLOWED_TYPES.join(",")}
               className="hidden"
               onChange={handleFile}
               disabled={uploading}
             />
           </label>
-          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 4 MB.</p>
+          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 2 MB.</p>
           {image && (
             <button
               type="button"
@@ -175,7 +181,9 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: "vendor" | "cu
           placeholder={
             role === "vendor"
               ? "Tell couples about your studio and style..."
-              : "Tell vendors a little about yourself..."
+              : role === "admin"
+                ? "Add a short admin profile description..."
+                : "Tell vendors a little about yourself..."
           }
           className={fieldClass}
         />
@@ -189,7 +197,7 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: "vendor" | "cu
   );
 }
 
-export function ProfileForm({ role }: { role: "vendor" | "customer" }) {
+export function ProfileForm({ role }: { role: ProfileRole }) {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) return <div className="h-72 animate-pulse rounded-2xl bg-muted" />;
