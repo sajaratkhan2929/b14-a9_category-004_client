@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
@@ -14,6 +14,12 @@ const dashboardByRole: Record<string, string> = {
   customer: "/dashboard/customer",
   vendor: "/dashboard/vendor",
   admin: "/dashboard/admin",
+};
+
+const profileByRole: Record<string, string> = {
+  customer: "/dashboard/customer/profile",
+  vendor: "/dashboard/vendor/profile",
+  admin: "/dashboard/admin/profile",
 };
 
 const links = [
@@ -32,13 +38,11 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close menus on route change.
   useEffect(() => {
     setMenuOpen(false);
     setMobileOpen(false);
   }, [pathname]);
 
-  // Close the avatar menu when clicking outside.
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
@@ -58,6 +62,7 @@ export function Navbar() {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   const dashboardHref = user ? (dashboardByRole[user.role] ?? "/") : "/";
+  const profileHref = user ? (profileByRole[user.role] ?? "/") : "/";
   const initial = (user?.name || user?.email || "?").charAt(0).toUpperCase();
 
   return (
@@ -125,6 +130,14 @@ export function Navbar() {
                   >
                     <LayoutDashboard className="size-4 text-rose-700" />
                     Dashboard
+                  </Link>
+                  <Link
+                    href={profileHref}
+                    role="menuitem"
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-rose-50"
+                  >
+                    <UserCog className="size-4 text-rose-700" />
+                    Profile Settings
                   </Link>
                   <button
                     type="button"
