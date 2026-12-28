@@ -45,6 +45,7 @@ export function ServicesBrowser() {
   const [result, setResult] = useState<ListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   // Wait until the person stops typing before searching.
   useEffect(() => {
@@ -101,7 +102,7 @@ export function ServicesBrowser() {
       });
 
     return () => controller.abort();
-  }, [search, category, location, sort, page]);
+  }, [search, category, location, sort, page, retryCount]);
 
   const hasFilters = Boolean(search || category || location || sort !== "newest");
 
@@ -198,7 +199,7 @@ export function ServicesBrowser() {
             <p className="mt-1 text-sm text-muted-foreground">
               Please check your connection and try again.
             </p>
-            <Button className="mt-4" onClick={() => setPage((p) => p)}>
+            <Button className="mt-4" onClick={() => setRetryCount((count) => count + 1)}>
               Retry
             </Button>
           </div>
