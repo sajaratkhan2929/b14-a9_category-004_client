@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, MapPin, Sparkles } from "lucide-react";
 import { BookingForm } from "@/components/services/booking-form";
 import { ServiceGallery } from "@/components/services/service-gallery";
 import { API_URL } from "@/lib/config";
+import { getSession } from "@/lib/session";
 import { formatPrice } from "@/lib/format";
 import type { ServiceDetail } from "@/lib/types";
 
@@ -16,6 +17,10 @@ async function getService(id: string): Promise<ServiceDetail | null> {
 }
 
 export default async function ServiceDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  if (session.user.isBlocked) redirect("/blocked");
+
   const { id } = await params;
   const service = await getService(id);
   if (!service) notFound();
