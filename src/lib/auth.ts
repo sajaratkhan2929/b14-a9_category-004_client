@@ -30,11 +30,16 @@ const googleEnabled = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
 );
 
+const authBaseUrl = process.env.BETTER_AUTH_URL;
+if (!authBaseUrl) {
+  throw new Error("Missing required environment variable: BETTER_AUTH_URL");
+}
+
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
-  trustedOrigins: [process.env.BETTER_AUTH_URL as string],
+  baseURL: authBaseUrl,
+  trustedOrigins: [authBaseUrl],
 
   emailAndPassword: { enabled: true, minPasswordLength: 6 },
 
@@ -47,12 +52,12 @@ export const auth = betterAuth({
       }
     : {},
 
-    user: {
+  user: {
     modelName: "users",
     additionalFields: {
       role: { type: "string", defaultValue: "customer", input: true },
       businessName: { type: "string", required: false, input: true },
-            phone: { type: "string", required: false, input: true },
+      phone: { type: "string", required: false, input: true },
       city: { type: "string", required: false, input: true },
       bio: { type: "string", required: false, input: true },
       isBlocked: { type: "boolean", defaultValue: false, input: false },
@@ -61,11 +66,11 @@ export const auth = betterAuth({
     },
   },
 
-    databaseHooks: {
+  databaseHooks: {
     user: {
       create: {
         before: async (user) => {
-          // Public sign-up can only create customer or vendor, never admin
+          // Public sign-up can only create customer or vendor, never admin.
           const role = (user as { role?: string }).role;
           const safeRole = role === "vendor" ? "vendor" : "customer";
           return { data: { ...user, role: safeRole } };
@@ -73,7 +78,7 @@ export const auth = betterAuth({
       },
       update: {
         before: async (data) => {
-          // Profile edits must never change the role
+          // Profile edits must never change the role.
           const { role: _ignored, ...rest } = data as { role?: string };
           return { data: rest };
         },
@@ -81,5 +86,14 @@ export const auth = betterAuth({
     },
   },
 
-  plugins: [jwt(), nextCookies()],
+  // Keep issuer and audience aligned with the API's JWT verification settings.
+  plugins: [
+    jwt({
+      jwt: {
+        issuer: authBaseUrl,
+        audience: authBaseUrl,
+      },
+    }),
+    nextCookies(),
+  ],
 });
