@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 
-const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export async function POST(request: Request) {
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Only JPG, PNG, WEBP or GIF images are allowed" }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ message: "Image must be 2 MB or smaller" }, { status: 400 });
+    return NextResponse.json({ message: "Image must be 4 MB or smaller" }, { status: 400 });
   }
 
   const body = new FormData();
