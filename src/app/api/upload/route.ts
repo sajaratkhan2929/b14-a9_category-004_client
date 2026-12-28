@@ -28,13 +28,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Only JPG, PNG, WEBP or GIF images are allowed" }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ message: "Image must be 4 MB or smaller" }, { status: 400 });
+    return NextResponse.json({ message: "Image must be 2 MB or smaller" }, { status: 400 });
   }
 
   const body = new FormData();
   body.set("image", Buffer.from(await file.arrayBuffer()).toString("base64"));
 
-    try {
+  try {
     const res = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
       method: "POST",
       body,
