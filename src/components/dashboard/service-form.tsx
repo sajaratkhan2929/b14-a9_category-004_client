@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { optimizeImageForUpload } from "@/lib/image-upload";
 import { SERVICE_CATEGORIES, type VendorService } from "@/lib/types";
 
 const MAX_IMAGES = 5;
-const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const fieldClass =
@@ -39,13 +39,10 @@ export function ServiceForm({ service }: { service?: VendorService }) {
         toast.error(`${file.name}: only JPG, PNG, WEBP or GIF images are allowed`);
         continue;
       }
-      if (file.size > MAX_BYTES) {
-        toast.error(`${file.name} is larger than 2 MB`);
-        continue;
-      }
       try {
+        const optimizedFile = await optimizeImageForUpload(file);
         const body = new FormData();
-        body.set("file", file);
+        body.set("file", optimizedFile);
         const res = await fetch("/api/upload", { method: "POST", body });
         const json = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
         if (!res.ok || !json.url) throw new Error(json.message ?? "Image upload failed");
