@@ -12,6 +12,7 @@ import { SERVICE_CATEGORIES, type VendorService } from "@/lib/types";
 
 const MAX_IMAGES = 5;
 const MAX_BYTES = 2 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -34,8 +35,12 @@ export function ServiceForm({ service }: { service?: VendorService }) {
     setUploading(true);
     const uploaded: string[] = [];
     for (const file of files.slice(0, room)) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        toast.error(`${file.name}: only JPG, PNG, WEBP or GIF images are allowed`);
+        continue;
+      }
       if (file.size > MAX_BYTES) {
-        toast.error(`${file.name} is larger than 4 MB`);
+        toast.error(`${file.name} is larger than 2 MB`);
         continue;
       }
       try {
@@ -103,27 +108,16 @@ export function ServiceForm({ service }: { service?: VendorService }) {
           required
           className={fieldClass}
         >
-          <option value="" disabled>
-            Select a category
-          </option>
+          <option value="" disabled>Select a category</option>
           {SERVICE_CATEGORIES.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
+            <option key={name} value={name}>{name}</option>
           ))}
         </select>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="description">Description</Label>
-        <textarea
-          id="description"
-          name="description"
-          rows={5}
-          defaultValue={service?.description}
-          required
-          className={fieldClass}
-        />
+        <textarea id="description" name="description" rows={5} defaultValue={service?.description} required className={fieldClass} />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -138,7 +132,7 @@ export function ServiceForm({ service }: { service?: VendorService }) {
       </div>
 
       <div className="space-y-2">
-        <Label>Images (up to {MAX_IMAGES}, max 4 MB each)</Label>
+        <Label>Images (up to {MAX_IMAGES}, max 2 MB each)</Label>
         <div className="flex flex-wrap gap-3">
           {images.map((url) => (
             <div key={url} className="relative size-24 overflow-hidden rounded-lg border">
@@ -160,7 +154,7 @@ export function ServiceForm({ service }: { service?: VendorService }) {
               {uploading ? "Uploading..." : "Add image"}
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
+                accept={ALLOWED_TYPES.join(",")}
                 multiple
                 className="hidden"
                 onChange={handleFiles}
