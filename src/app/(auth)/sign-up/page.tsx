@@ -21,7 +21,7 @@ import { authClient } from "@/lib/auth-client";
 
 type Role = "customer" | "vendor";
 
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export default function SignUpPage() {
@@ -38,7 +38,7 @@ export default function SignUpPage() {
     if (!IMAGE_TYPES.includes(file.type)) {
       return toast.error("Only JPG, PNG, WEBP or GIF images are allowed");
     }
-    if (file.size > MAX_BYTES) return toast.error("Image must be smaller than 4 MB");
+    if (file.size > MAX_BYTES) return toast.error("Image must be smaller than 2 MB");
 
     if (preview) URL.revokeObjectURL(preview);
     setPhoto(file);
@@ -104,7 +104,7 @@ export default function SignUpPage() {
     setLoading(false);
 
     toast.success("Account created. Welcome to WedPlan!");
-    router.push("/");
+    router.push("/dashboard");
     router.refresh();
   }
 
@@ -178,7 +178,7 @@ export default function SignUpPage() {
                   )}
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 4 MB.</p>
+              <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 2 MB.</p>
             </div>
 
             <div className="space-y-2">
