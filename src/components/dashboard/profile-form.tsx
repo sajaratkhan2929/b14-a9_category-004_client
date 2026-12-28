@@ -8,9 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
-
-const MAX_BYTES = 4 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+import { optimizeImageForUpload } from "@/lib/image-upload";
 
 const fieldClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -42,15 +40,11 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: ProfileRole })
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      return toast.error("Only JPG, PNG, WEBP or GIF images are allowed");
-    }
-    if (file.size > MAX_BYTES) return toast.error("Image must be 4 MB or smaller");
-
     setUploading(true);
     try {
+      const optimizedFile = await optimizeImageForUpload(file);
       const body = new FormData();
-      body.set("file", file);
+      body.set("file", optimizedFile);
       const res = await fetch("/api/upload", { method: "POST", body });
       const json = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
       if (!res.ok || !json.url) throw new Error(json.message ?? "Image upload failed");
@@ -121,13 +115,13 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: ProfileRole })
             {uploading ? "Uploading..." : "Upload new photo"}
             <input
               type="file"
-              accept={ALLOWED_TYPES.join(",")}
+              accept="image/*"
               className="hidden"
               onChange={handleFile}
               disabled={uploading}
             />
           </label>
-          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 4 MB.</p>
+          <p className="text-xs text-muted-foreground">Choose an image of any size. It will be optimized before upload.</p>
           {image && (
             <button
               type="button"
