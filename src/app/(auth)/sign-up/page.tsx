@@ -18,11 +18,9 @@ import {
 } from "@/components/ui/card";
 import { GoogleButton } from "@/components/auth/google-button";
 import { authClient } from "@/lib/auth-client";
+import { optimizeImageForUpload } from "@/lib/image-upload";
 
 type Role = "customer" | "vendor";
-
-const MAX_BYTES = 2 * 1024 * 1024;
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -35,11 +33,6 @@ export default function SignUpPage() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type)) {
-      return toast.error("Only JPG, PNG, WEBP or GIF images are allowed");
-    }
-    if (file.size > MAX_BYTES) return toast.error("Image must be smaller than 2 MB");
-
     if (preview) URL.revokeObjectURL(preview);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
@@ -53,8 +46,9 @@ export default function SignUpPage() {
 
   async function uploadPhoto(file: File) {
     try {
+      const optimizedFile = await optimizeImageForUpload(file);
       const body = new FormData();
-      body.set("file", file);
+      body.set("file", optimizedFile);
       const res = await fetch("/api/upload", { method: "POST", body });
       const json = (await res.json().catch(() => ({}))) as { url?: string; message?: string };
       if (!res.ok || !json.url) throw new Error(json.message ?? "Image upload failed");
@@ -163,7 +157,7 @@ export default function SignUpPage() {
                     {photo ? "Change photo" : "Choose photo"}
                     <input
                       type="file"
-                      accept={IMAGE_TYPES.join(",")}
+                      accept="image/*"
                       className="hidden"
                       onChange={handlePhoto}
                       disabled={loading}
@@ -180,7 +174,7 @@ export default function SignUpPage() {
                   )}
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 2 MB.</p>
+              <p className="text-xs text-muted-foreground">Choose an image of any size. It will be optimized before upload.</p>
             </div>
 
             <div className="space-y-2">
