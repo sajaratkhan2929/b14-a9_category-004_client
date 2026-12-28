@@ -38,5 +38,6 @@ export const navByRole: Record<DashboardRole, NavLink[]> = {
     { href: "/dashboard/admin/users", label: "Manage Users", icon: Users },
     { href: "/dashboard/admin/services", label: "Manage Services", icon: Store },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: Receipt },
+    { href: "/dashboard/admin/profile", label: "Profile Settings", icon: UserCog },
   ],
 };
