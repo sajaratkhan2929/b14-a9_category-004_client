@@ -37,7 +37,7 @@ export default function SignInPage() {
       return;
     }
     toast.success("Signed in successfully");
-    router.push("/");
+    router.push("/dashboard");
     router.refresh();
   }
 
