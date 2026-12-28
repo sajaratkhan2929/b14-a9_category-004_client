@@ -51,7 +51,6 @@ export default function SignUpPage() {
     setPreview(null);
   }
 
-  // Runs after sign-up, when the new user is already signed in.
   async function uploadPhoto(file: File) {
     try {
       const body = new FormData();
@@ -83,6 +82,9 @@ export default function SignUpPage() {
     }
     if (password.length < 6) {
       return toast.error("Password must be at least 6 characters");
+    }
+    if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
+      return toast.error("Password must include at least one uppercase and one lowercase letter");
     }
 
     setLoading(true);
@@ -184,6 +186,7 @@ export default function SignUpPage() {
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <PasswordInput id="password" name="password" autoComplete="new-password" required />
+              <p className="text-xs text-muted-foreground">At least 6 characters, including uppercase and lowercase letters.</p>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Creating account..." : "Sign up"}
