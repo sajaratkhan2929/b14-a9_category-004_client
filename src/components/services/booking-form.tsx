@@ -10,7 +10,6 @@ import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-// Change this if your sign-in page lives at a different path.
 const SIGN_IN_PATH = "/sign-in";
 
 const fieldClass =
@@ -30,19 +29,13 @@ export function BookingForm({ serviceId }: { serviceId: string }) {
     return (
       <div className="rounded-lg bg-muted p-4 text-sm">
         <p>Please sign in as a customer to request this service.</p>
-        <Link href={SIGN_IN_PATH} className={cn(buttonVariants(), "mt-3")}>
-          Sign in
-        </Link>
+        <Link href={SIGN_IN_PATH} className={cn(buttonVariants(), "mt-3")}>Sign in</Link>
       </div>
     );
   }
 
   if (role && role !== "customer") {
-    return (
-      <p className="rounded-lg bg-muted p-4 text-sm">
-        Only customer accounts can book services. You are signed in as a {role}.
-      </p>
-    );
+    return <p className="rounded-lg bg-muted p-4 text-sm">Only customer accounts can book services. You are signed in as a {role}.</p>;
   }
 
   if (sent) {
@@ -70,7 +63,7 @@ export function BookingForm({ serviceId }: { serviceId: string }) {
 
     if (!payload.eventDate) return toast.error("Please choose the event date");
     if (payload.eventDate < tomorrow) return toast.error("Event date must be in the future");
-    if (payload.eventLocation.length < 2) return toast.error("Please enter the event location");
+    if (payload.eventLocation.length < 3) return toast.error("Event location must be at least 3 characters");
 
     setSubmitting(true);
     try {
@@ -93,11 +86,11 @@ export function BookingForm({ serviceId }: { serviceId: string }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="eventLocation">Event location</Label>
-        <Input id="eventLocation" name="eventLocation" required />
+        <Input id="eventLocation" name="eventLocation" minLength={3} maxLength={200} required />
       </div>
       <div className="space-y-2">
         <Label htmlFor="message">Message to the vendor</Label>
-        <textarea id="message" name="message" rows={4} className={fieldClass} />
+        <textarea id="message" name="message" rows={4} maxLength={1000} className={fieldClass} />
       </div>
       <Button type="submit" className="w-full" disabled={submitting}>
         {submitting ? "Sending..." : "Send booking request"}
