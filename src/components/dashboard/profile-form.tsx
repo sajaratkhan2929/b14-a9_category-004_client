@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
-const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const fieldClass =
@@ -45,7 +45,7 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: ProfileRole })
     if (!ALLOWED_TYPES.includes(file.type)) {
       return toast.error("Only JPG, PNG, WEBP or GIF images are allowed");
     }
-    if (file.size > MAX_BYTES) return toast.error("Image must be 2 MB or smaller");
+    if (file.size > MAX_BYTES) return toast.error("Image must be 4 MB or smaller");
 
     setUploading(true);
     try {
@@ -127,7 +127,7 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: ProfileRole })
               disabled={uploading}
             />
           </label>
-          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 2 MB.</p>
+          <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF, up to 4 MB.</p>
           {image && (
             <button
               type="button"
