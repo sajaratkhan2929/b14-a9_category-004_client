@@ -43,6 +43,15 @@ export const auth = betterAuth({
 
   emailAndPassword: { enabled: true, minPasswordLength: 6 },
 
+  account: {
+    accountLinking: {
+      enabled: true,
+      // Trust Google as an identity provider so verified Google sign-ins can
+      // link to an existing email/password account with the same email.
+      trustedProviders: ["google"],
+    },
+  },
+
   socialProviders: googleEnabled
     ? {
         google: {
