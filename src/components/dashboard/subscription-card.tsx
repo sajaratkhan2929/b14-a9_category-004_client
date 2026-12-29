@@ -14,6 +14,9 @@ interface Subscription {
   expiresAt: string | null;
   price: number;
   currency: string;
+  servicePostsUsed: number;
+  servicePostLimit: number | null;
+  canPostService: boolean;
 }
 
 interface Payment {
@@ -51,7 +54,7 @@ function formatMoney(amount: number, currency: string) {
   }
 }
 
-const freeFeatures = ["Up to 3 active services", "Basic vendor dashboard", "Booking request management"];
+const freeFeatures = ["Up to 3 service posts in total", "Basic vendor dashboard", "Booking request management"];
 const premiumFeatures = [
   "Unlimited active services",
   "Premium vendor badge",
@@ -133,9 +136,23 @@ export function SubscriptionCard() {
                 isPremium ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800",
               )}
             >
-              {isPremium ? "Unlimited services" : `Up to ${FREE_LIMIT} active services`}
+              {isPremium ? "Unlimited service posts" : ` ${Math.max(0, FREE_LIMIT - sub.servicePostsUsed)} posts remaining`}
             </span>
           </p>
+          {!isPremium && (
+            <div className="mt-3 w-full max-w-sm">
+              <div className="mb-1 flex justify-between text-xs text-muted-foreground">
+                <span>Free service posts used</span>
+                <span>{Math.min(sub.servicePostsUsed, FREE_LIMIT)} / {FREE_LIMIT}</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-rose-100">
+                <div className="h-full rounded-full bg-rose-600 transition-all" style={{ width: `${Math.min(100, (sub.servicePostsUsed / FREE_LIMIT) * 100)}%` }} />
+              </div>
+              {!sub.canPostService && (
+                <p className="mt-2 text-sm font-medium text-rose-800">You have used all 3 free service posts. Upgrade to Premium to publish more.</p>
+              )}
+            </div>
+          )}
           {isPremium && sub.expiresAt && (
             <p className="mt-1 text-sm text-muted-foreground">
               Current billing period ends on{" "}
