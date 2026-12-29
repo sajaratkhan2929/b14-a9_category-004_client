@@ -46,6 +46,9 @@ export const auth = betterAuth({
       // Trust Google as an identity provider so verified Google sign-ins can
       // link to an existing email/password account with the same email.
       trustedProviders: ["google"],
+      // Allow verified Google identities to link to existing email/password users
+      // without a separate password confirmation. See the account-linking risk.
+      requireLocalEmailVerified: false,
     },
   },
 
