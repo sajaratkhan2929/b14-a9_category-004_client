@@ -35,21 +35,6 @@ function ProfileFields({ user, role }: { user: ProfileUser; role: ProfileRole })
   const [image, setImage] = useState(user.image ?? "");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [linkingGoogle, setLinkingGoogle] = useState(false);
-
-  async function handleLinkGoogle() {
-    setLinkingGoogle(true);
-    const { error } = await authClient.linkSocial({
-      provider: "google",
-      callbackURL: "/dashboard",
-    });
-
-    if (error) {
-      setLinkingGoogle(false);
-      toast.error(error.message ?? "Could not connect Google account");
-    }
-  }
-
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
