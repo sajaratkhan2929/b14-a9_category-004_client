@@ -58,7 +58,6 @@ export function Footer() {
                 +880 0000-000000
               </a>
             </li>
-            <li className="text-xs">Demo contact details</li>
           </ul>
         </div>
 
@@ -80,9 +79,6 @@ export function Footer() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Demo links to social platforms
-          </p>
         </div>
 
         <div className="sm:col-span-2 lg:col-span-4">
