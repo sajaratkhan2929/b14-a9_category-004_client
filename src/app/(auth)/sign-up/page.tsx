@@ -187,7 +187,7 @@ export default function SignUpPage() {
             </Button>
           </form>
 
-          <GoogleButton role={role} />
+          <GoogleButton />
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
