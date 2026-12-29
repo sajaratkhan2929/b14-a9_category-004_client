@@ -17,6 +17,13 @@ const statusStyle: Record<ServiceStatus, string> = {
   rejected: "bg-red-100 text-red-800",
 };
 
+interface PlanUsage {
+  plan: "free" | "premium";
+  servicePostsUsed: number;
+  servicePostLimit: number | null;
+  canPostService: boolean;
+}
+
 const statusHint: Record<ServiceStatus, string> = {
   pending: "Waiting for admin review. Not visible to customers yet.",
   approved: "Approved by an admin.",
@@ -59,6 +66,7 @@ function Switch({
 
 export function MyServices() {
   const [services, setServices] = useState<VendorService[] | null>(null);
+  const [usage, setUsage] = useState<PlanUsage | null>(null);
   const [failed, setFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -67,8 +75,12 @@ export function MyServices() {
     setFailed(false);
     setServices(null);
     try {
-      const body = await apiFetch<{ data: VendorService[] }>("/api/vendor/services");
+      const [body, plan] = await Promise.all([
+        apiFetch<{ data: VendorService[] }>("/api/vendor/services"),
+        apiFetch<{ data: PlanUsage }>("/api/payments/subscription"),
+      ]);
       setServices(body.data);
+      setUsage(plan.data);
     } catch {
       setFailed(true);
     }
@@ -119,11 +131,35 @@ export function MyServices() {
             Edit service packages, track admin approval status, and toggle availability.
           </p>
         </div>
-        <Link href="/dashboard/vendor/services/new" className={cn(buttonVariants())}>
-          <PlusCircle className="size-4" />
-          Add new service
-        </Link>
+        {usage?.canPostService ? (
+          <Link href="/dashboard/vendor/services/new" className={cn(buttonVariants())}>
+            <PlusCircle className="size-4" />
+            Add new service
+          </Link>
+        ) : (
+          <Link href="/dashboard/vendor/subscription" className={cn(buttonVariants())}>
+            <PlusCircle className="size-4" />
+            Upgrade to add services
+          </Link>
+        )}
       </div>
+
+      {usage && (
+        <div className="mt-5 rounded-2xl border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-medium">{usage.plan === "premium" ? "Premium: unlimited service posts" : "Free plan: lifetime service post limit"}</p>
+            <p className="text-sm text-muted-foreground">{usage.plan === "premium" ? `${usage.servicePostsUsed} posts published` : `${Math.min(usage.servicePostsUsed, 3)} / 3 posts used`}</p>
+          </div>
+          {usage.plan === "free" && (
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (usage.servicePostsUsed / 3) * 100)}%` }} />
+            </div>
+          )}
+          {!usage.canPostService && (
+            <p className="mt-3 text-sm text-rose-800">You have reached the 3-post Free plan limit. Upgrade to Premium to publish another service. Your existing services can still be edited and managed.</p>
+          )}
+        </div>
+      )}
 
       <div className="mt-6 space-y-4">
         {failed ? (
