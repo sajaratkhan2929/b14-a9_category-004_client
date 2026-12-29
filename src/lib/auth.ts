@@ -4,22 +4,21 @@ import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
 
-// Reuse one client per server instance, and fail fast instead of hanging for 30 seconds.
-const globalForMongo = globalThis as unknown as { wedplanMongo?: MongoClient };
-
-function createClient(): MongoClient {
-  const created = new MongoClient(process.env.MONGODB_URI as string, {
-    serverSelectionTimeoutMS: 10000,
-    connectTimeoutMS: 10000,
-    maxPoolSize: 5,
-    minPoolSize: 0,
-    maxIdleTimeMS: 5000,
-  });
-  return created;
+// Keep one MongoDB client per server module instance. Avoid caching a possibly
+// closed client on globalThis across Next.js module reloads.
+if (!process.env.MONGODB_URI) {
+  throw new Error("Missing required environment variable: MONGODB_URI");
 }
 
-const client = globalForMongo.wedplanMongo ?? createClient();
-globalForMongo.wedplanMongo = client;
+const client = new MongoClient(process.env.MONGODB_URI, {
+  serverSelectionTimeoutMS: 10000,
+  connectTimeoutMS: 10000,
+  maxPoolSize: 5,
+  minPoolSize: 0,
+});
+
+// Establish the connection before Better Auth starts handling requests.
+await client.connect();
 
 const db = client.db(process.env.DB_NAME ?? "wedplan");
 
@@ -46,8 +45,7 @@ export const auth = betterAuth({
       // Trust Google as an identity provider so verified Google sign-ins can
       // link to an existing email/password account with the same email.
       trustedProviders: ["google"],
-      // Allow verified Google identities to link to existing email/password users
-      // without a separate password confirmation. See the account-linking risk.
+      // Preserve the requested direct linking behavior without a password prompt.
       requireLocalEmailVerified: false,
     },
   },
