@@ -5,7 +5,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
-export function GoogleButton() {
+type GoogleButtonProps = {
+  role?: "customer" | "vendor";
+};
+
+export function GoogleButton({ role }: GoogleButtonProps) {
   const [loading, setLoading] = useState(false);
 
   async function handleGoogle() {
@@ -13,6 +17,8 @@ export function GoogleButton() {
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: "/dashboard",
+      errorCallbackURL: "/sign-in",
+      ...(role ? { additionalData: { role } } : {}),
     });
     if (error) {
       toast.error(error.message ?? "Google sign-in failed");
