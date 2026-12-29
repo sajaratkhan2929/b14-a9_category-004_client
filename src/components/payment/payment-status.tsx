@@ -39,7 +39,9 @@ export function PaymentStatus() {
           if (cancelled) return;
           setInfo(body.data);
           if (FAILED_STATES.includes(body.data.status)) return setView("failed");
-          if (body.data.status !== "pending") return setView("confirmed");
+          // Only the verified webhook's "paid" state may show a successful payment.
+          // Unknown or future statuses must never be presented as confirmed.
+          if (body.data.status === "paid") return setView("confirmed");
         } catch {
           if (!cancelled) setView("error");
           return;
