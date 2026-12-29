@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
@@ -8,6 +9,11 @@ import { MongoClient } from "mongodb";
 // closed client on globalThis across Next.js module reloads.
 if (!process.env.MONGODB_URI) {
   throw new Error("Missing required environment variable: MONGODB_URI");
+}
+
+const authSecret = process.env.BETTER_AUTH_SECRET;
+if (!authSecret) {
+  throw new Error("Missing required environment variable: BETTER_AUTH_SECRET");
 }
 
 const client = new MongoClient(process.env.MONGODB_URI, {
@@ -33,11 +39,33 @@ if (!authBaseUrl) {
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
-  secret: process.env.BETTER_AUTH_SECRET,
+  secret: authSecret,
   baseURL: authBaseUrl,
   trustedOrigins: [authBaseUrl],
 
   emailAndPassword: { enabled: true, minPasswordLength: 6 },
+
+  // Enforce the password policy on the server, not only in the signup UI.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const passwordPaths = ["/sign-up/email", "/change-password", "/reset-password"];
+      if (!passwordPaths.includes(ctx.path)) return;
+
+      const body = ctx.body as
+        | { password?: unknown; newPassword?: unknown }
+        | undefined;
+      const password =
+        ctx.path === "/sign-up/email" ? body?.password : body?.newPassword;
+
+      if (typeof password !== "string") return;
+
+      if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Password must contain at least one uppercase and one lowercase letter.",
+        });
+      }
+    }),
+  },
 
   account: {
     accountLinking: {
